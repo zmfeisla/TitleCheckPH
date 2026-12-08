@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TitleCheck PH</title>
+<meta name="claude:search" content="A demo web page for TitleCheck PH, a concept for checking a Philippine land title before paying. You search a title number, optionally add the seller's name and the lot area, and it compares them with sample registry records and shows a parcel map. Resembles a land title verification portal. All data are made up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#ffffff; --surface:#ffffff; --ink:#10263d; --muted:#51647a; --line:#cfe0f3;
+  --blue:#1a5fb4; --blue-dark:#12437f; --blue-tint:#eef5fd; --blue-soft:#bcd8f5; --neigh:#dce9f7;
+  --ok:#17794f; --ok-bg:#e3f5ec; --warn:#8a5a00; --warn-bg:#fdf3d6; --bad:#a3301f; --bad-bg:#fbe5e0;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+
+.site{border-bottom:3px solid var(--blue);background:var(--bg)}
+.site-in{max-width:980px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;flex:none}
+.brand{font-size:1.4rem;font-weight:700;color:var(--blue);letter-spacing:-.01em}
+.brand b{color:var(--ink)}
+
+main{max-width:980px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+.lede{color:var(--muted);max-width:60ch;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:10px;padding:20px;overflow:hidden}
+h2{font-size:1.05rem;margin:-20px -20px 16px;padding:12px 20px;background:var(--blue-tint);color:var(--blue-dark);border-bottom:1px solid var(--line)}
+h3{font-size:.95rem;margin:22px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--blue-dark)}
+label{display:block;font-weight:600;font-size:.92rem;margin:14px 0 4px}
+input{width:100%;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--blue-soft);border-radius:6px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hint{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0;font-size:1.05rem;padding:12px 14px;border:2px solid var(--blue);border-radius:8px}
+.go{flex:none;padding:0 22px;font:inherit;font-weight:700;color:#fff;background:var(--blue);border:0;border-radius:8px;cursor:pointer}
+.go:hover{background:var(--blue-dark)}
+
+.verdict{border-radius:8px;padding:12px 14px;font-weight:700;margin-bottom:14px}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}
+.verdict.warn{background:var(--warn-bg);color:var(--warn)}
+.verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.verdict small{display:block;font-weight:400;margin-top:2px}
+ul.checks{list-style:none;margin:0 0 16px;padding:0}
+ul.checks li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line)}
+.tag{font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:4px;align-self:start;white-space:nowrap}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.warn{background:var(--warn-bg);color:var(--warn)}.tag.bad{background:var(--bad-bg);color:var(--bad)}.tag.na{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.checks b{display:block}.checks span.d{color:var(--muted);font-size:.9rem}
+
+#map{width:100%;height:auto;display:block;background:var(--blue-tint);border:1px solid var(--blue-soft);border-radius:8px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:22px;height:10px;vertical-align:middle;margin-right:6px;border:2px solid var(--blue)}
+.legend i.reg{background:var(--blue-soft)}.legend i.doc{border-style:dashed;background:transparent}
+.empty{color:var(--muted)}
+footer{margin-top:26px;color:var(--muted);font-size:.9rem;max-width:75ch}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="site-in">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z" fill="#1a5fb4"/><path d="M11 16l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="brand">TitleCheck <b>PH</b></span>
+  </div>
+</header>
+
+<main>
+  <h1>Check the title before you pay</h1>
+  <p class="lede">TitleCheck PH compares what a seller shows you with the registry record: the title number, the owner’s name, the lot area and the parcel on the map.</p>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="f">
+      <h2 id="f">Search a title</h2>
+      <label for="t">Title number</label>
+      <div class="search">
+        <input id="t" type="text" placeholder="e.g. T-100245" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button class="go" id="go" type="button">Check title</button>
+      </div>
+      <h3>Cross-check the seller’s documents</h3>
+      <label for="n">Seller’s name on their ID</label>
+      <input id="n" autocomplete="off">
+      <label for="a">Lot area on the document (sq m)</label>
+      <input id="a" inputmode="numeric" autocomplete="off">
+      <p class="hint">Leave a field empty to skip that check.</p>
+    </section>
+
+    <section class="panel" aria-live="polite" aria-labelledby="r">
+      <h2 id="r">Result</h2>
+      <div id="out"><p class="empty">Enter a title number and select “Check title.”</p></div>
+      <svg id="map" viewBox="0 0 360 250" role="img" aria-label="Parcel map"></svg>
+      <div class="legend"><span><i class="reg"></i>Registered parcel</span><span><i class="doc"></i>Lot as described in the document</span></div>
+    </section>
+  </div>
+
+  <footer>
+    <p>For land titles: the registry verifies the title details, and each check reads from it through a shared parcel ID. Owners can set parcel alerts, and repeated checks on one lot are flagged and forwarded to the Registry of Deeds. This page is for demonstration only with sample title numbers.</p>
+  </footer>
+</main>
+<script>
+var RECORDS={
+ "T-100245":{owner:"Maria L. Santos",area:450,loc:"Olongapo City, Zambales",reqs:1,alert:false,poly:[[70,70],[205,58],[220,150],[78,168]]},
+ "T-100388":{owner:"Ramon C. Villar",area:378,loc:"Calasiao, Pangasinan",reqs:4,alert:false,poly:[[90,60],[230,80],[215,170],[75,150]]},
+ "T-100512":{owner:"Ana B. Reyes",area:600,loc:"Cebu City, Cebu",reqs:1,alert:true,poly:[[60,80],[190,55],[240,140],[110,180]]},
+ "T-100777":{owner:"Pedro D. Cruz",area:820,loc:"Davao City, Davao del Sur",reqs:5,alert:true,poly:[[70,68],[200,55],[218,150],[82,170]]}
+};
+var NEIGH=[[[225,50],[330,60],[320,140],[238,148]],[[70,175],[200,185],[190,235],[60,228]],[[250,160],[335,165],[330,235],[240,230]],[[10,40],[62,45],[66,160],[14,170]]];
+var IDLE="Search a title number to see its parcel";
+var $=function(i){return document.getElementById(i)};
+function norm(s){return s.toLowerCase().replace(/[^a-z ]/g,"").replace(/\s+/g," ").trim()}
+function pts(p){return p.map(function(q){return q[0]+","+q[1]}).join(" ")}
+function drawMap(rec,docArea,msg){
+  var s='';
+  NEIGH.forEach(function(p){s+='<polygon points="'+pts(p)+'" fill="var(--neigh)" stroke="var(--blue-soft)"/>'});
+  if(rec){
+    s+='<polygon points="'+pts(rec.poly)+'" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2"/>';
+    if(docArea>0){
+      var cx=0,cy=0;rec.poly.forEach(function(q){cx+=q[0];cy+=q[1]});cx/=rec.poly.length;cy/=rec.poly.length;
+      var k=Math.sqrt(docArea/rec.area);
+      var d=rec.poly.map(function(q){return[cx+(q[0]-cx)*k,cy+(q[1]-cy)*k]});
+      s+='<polygon points="'+pts(d)+'" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="6 4"/>';
+    }
+    s+='<text x="'+(rec.poly[0][0]+8)+'" y="'+(rec.poly[0][1]+22)+'" font-size="12" fill="var(--ink)">'+rec.area+' sq m</text>';
+  }else{
+    s+='<text x="180" y="125" text-anchor="middle" font-size="14" fill="var(--muted)">'+(msg||"No parcel on record")+'</text>';
+  }
+  $("map").innerHTML=s;
+}
+function check(){
+  var t=$("t").value.trim().toUpperCase(), name=$("n").value.trim(), aStr=$("a").value.trim();
+  if(t===""){
+    $("out").innerHTML='<p class="empty">Enter a title number to search.</p>';
+    drawMap(null,0,IDLE);
+    $("t").focus();
+    return;
+  }
+  var area=aStr===""?null:parseFloat(aStr), rec=RECORDS[t], rows=[], worst=0;
+  function add(level,title,detail){rows.push({l:level,t:title,d:detail});var rank={ok:0,na:0,warn:1,bad:2}[level];if(rank>worst)worst=rank}
+  if(!rec){
+    add("bad","Title record","No record found for this title number.");
+    drawMap(null,0);
+  }else{
+    add("ok","Title record","Found: "+rec.loc+".");
+    if(name===""){add("na","Seller identity","Not checked.")}
+    else if(norm(name)===norm(rec.owner)){add("ok","Seller identity","Name matches the registered owner. In a real service this would also be matched against a national ID.")}
+    else{add("bad","Seller identity","Name does not match the registered owner. Ask for proof of authority, and contact the owner directly.")}
+    if(area===null||isNaN(area)){add("na","Lot area","Not checked.")}
+    else if(Math.abs(area-rec.area)/rec.area<=0.01){add("ok","Lot area","Document area matches the registry ("+rec.area+" sq m).")}
+    else{add("bad","Lot area","Document says "+area+" sq m but the registry says "+rec.area+" sq m. The dashed outline shows the mismatch.")}
+    if(rec.reqs>=3){add("warn","Repeat offers","This lot was checked "+rec.reqs+" times in the last 24 hours by different parties. It may be offered to several buyers.")}
+    else{add("ok","Repeat offers","No unusual activity on this lot.")}
+    if(rec.alert){add("warn","Owner alert","The owner has a parcel alert on and will be notified of this check.")}
+    else{add("ok","Owner alert","No parcel alert is set on this lot.")}
+    drawMap(rec,(area&&!isNaN(area))?area:0);
+  }
+  var v=$("out"); v.innerHTML="";
+  var box=document.createElement("div");
+  var cls=worst===0?"ok":(worst===1?"warn":"bad");
+  box.className="verdict "+cls;
+  var msg=!rec?"No record. Do not pay.":(worst===0?"Consistent with the registry record.":"Do not pay yet. Resolve the flags first.");
+  var sub=!rec?"Confirm the number, then ask the Registry of Deeds for a certified true copy.":(worst===0?"Still get a certified true copy from the Registry of Deeds before paying.":"Take the document to the Registry of Deeds, or report it to the NBI or PNP.");
+  box.textContent=msg; var sm=document.createElement("small"); sm.textContent=sub; box.appendChild(sm); v.appendChild(box);
+  var ul=document.createElement("ul"); ul.className="checks";
+  var label={ok:"Matches",warn:"Flag",bad:"Problem",na:"Skipped"};
+  rows.forEach(function(r){
+    var li=document.createElement("li");
+    var tg=document.createElement("span");tg.className="tag "+r.l;tg.textContent=label[r.l];
+    var bx=document.createElement("div");
+    var b=document.createElement("b");b.textContent=r.t;
+    var d=document.createElement("span");d.className="d";d.textContent=r.d;
+    bx.appendChild(b);bx.appendChild(d);li.appendChild(tg);li.appendChild(bx);ul.appendChild(li);
+  });
+  v.appendChild(ul);
+}
+$("go").addEventListener("click",check);
+["t","n","a"].forEach(function(id){
+  $(id).addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();check()}});
+});
+drawMap(null,0,IDLE);
+</script>
+</body>
+</html>
